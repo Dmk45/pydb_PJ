@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  database-control-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: database-control-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+    volumes:
+      - ./database:/app/database
+      - ./data:/app/data
+      # For custom paths, add them here or mount parent directory:
+      # - ./custom_path:/app/custom_path
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - botwork-network
+
+networks:
+  botwork-network:
+    driver: bridge
